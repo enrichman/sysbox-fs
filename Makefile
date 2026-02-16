@@ -88,6 +88,16 @@ clean:
 distclean: clean
 	rm -rf $(SYSFS_BUILDROOT)
 
+nri:
+	CGO_ENABLED=1 $(GO_XCOMPILE) $(GO) build -buildvcs=false -trimpath -tags "netgo osusergo" \
+		-installsuffix netgo -ldflags "-extldflags -static ${LDFLAGS}" \
+		-o $(SYSFS_BUILDDIR)/sysbox-nri ./cmd/sysbox-nri
+
+hook:
+	CGO_ENABLED=1 $(GO_XCOMPILE) $(GO) build -buildvcs=false -trimpath -tags "netgo osusergo" \
+		-installsuffix netgo -ldflags "-extldflags -static ${LDFLAGS}" \
+		-o $(SYSFS_BUILDDIR)/sysbox-hook ./cmd/sysbox-hook
+
 # memoize allpackages, so that it's executed only once and only if used
 _allpackages = $(shell $(GO) list ./... | grep -v vendor)
 allpackages = $(if $(__allpackages),,$(eval __allpackages := $$(_allpackages)))$(__allpackages)
